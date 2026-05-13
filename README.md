@@ -1,36 +1,104 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VKE ROI Rechner — Roboterautomation
 
-## Getting Started
+B2B Lead-Generation-Tool für VKE Solutions. Hilft Fertigungsbetrieben den Return on Investment einer individuellen Roboterautomatisierungszelle zu berechnen und eine fundierte Investitionsentscheidung zu treffen.
 
-First, run the development server:
+## Status
+✅ Vollständig implementiert · Stand: 2026-05-03
+
+## Schnellstart
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev:webpack
+# → http://localhost:3001/roi-calculator
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## User Flow
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+1. Landingpage (Teaser)
+   3 Inputs: Schichten · Lohnkosten · Investitionssumme
+   → Zeigt grobe Personaleinsparungs-Schätzung live
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. Lead-Formular
+   Name · Business-Email · Firma · Branche
+   Freemail gesperrt · Domain-Schutz (1× pro Unternehmen)
+   @vke-solutions.de immer erlaubt
 
-## Learn More
+3. Wizard Schritt 1 — Ist-Zustand
+   Schichtmodell · Bediener (Anwesenheit, Lohnkosten) · Maschinenlaufzeit · Leistungsgrad (65%)
 
-To learn more about Next.js, take a look at the following resources:
+4. Wizard Schritt 2 — Werkstücke (1–5)
+   Jahresvolumen · Zykluszeit · Materialkosten · Ausschussrate Ist/Soll
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+5. Wizard Schritt 3 — Roboterzelle
+   CapEx (7 Positionen) · OpEx % (0,1-Schritte) · Soll-Betriebszeiten · Leistungsgrad (85%)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+6. Ergebnis-Dashboard
+   Ampel · KPI-Grid · Kapitalwert-Kurve · Einsparungs-Torte · OEE-Balken
+   Produktions- & Personalkennzahlen · PDF-Export
+```
 
-## Deploy on Vercel
+## Kernformeln
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+OEE              = Verfügbarkeit × Leistungsgrad × Qualität
+Personaleinspar. = (Bedienerzeit_Ist − Bedienerzeit_Soll) × Lohnkosten/Std
+Qualitätseinsp.  = Σ (ΔAusschuss% × Volumen × Materialkosten) je Werkstück
+Netto-Vorteil    = Gesamteinsparung − OpEx (% des CapEx/Jahr)
+Amortisation     = CapEx ÷ Netto-Vorteil × 12 Monate
+Kapitalwert      = −CapEx + (Netto-Vorteil × Jahr n)
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Ampel-Schwellen:** ≤ 5 Jahre = 🟢 · 5–8 Jahre = 🟡 · > 8 Jahre oder negativ = 🔴
+
+## Dateistruktur
+
+```
+app/
+  roi-calculator/page.tsx        Seiten-Orchestration
+  api/lead/route.ts              Lead-Erfassung + Domain-Schutz
+
+components/roi/
+  types.ts                       TypeScript-Interfaces
+  formulas.ts                    Berechnungslogik + Formatter
+  InputComponents.tsx            SliderInput, NumberField, ToggleGroup
+  TeaserSection.tsx              Landingpage + Lead-Formular
+  WizardShell.tsx                4-Schritt Wizard
+  steps/
+    Step1Betrieb.tsx
+    Step2Werkstuecke.tsx
+    Step3Roboterzelle.tsx
+  results/
+    ResultsDashboard.tsx         Ampel, Charts, KPIs, PDF-Export
+```
+
+## Tech-Stack
+
+| Technologie | Version | Zweck |
+|---|---|---|
+| Next.js | 16 (App Router) | Framework |
+| TypeScript | — | Typsicherheit |
+| Tailwind CSS | — | Styling |
+| Shadcn/UI (Base UI) | — | Komponenten |
+| Recharts | — | Datenvisualisierung |
+| Framer Motion | — | Animationen |
+| jsPDF + html2canvas | — | PDF-Export |
+
+## Design
+
+VKE Corporate Design:
+- Light Mode als Standard
+- Primärfarbe: `#111111`
+- Hintergrund: `#ffffff`
+- Flächen: `#f5f5f5`
+- Sekundärtext: `#555555`
+- Akzent: `#d72c29`
+- Rahmen: `rgba(0,0,0,0.1)`
+- Fonts: Syne für Headlines · DM Sans für Fließtext
+- Buttons und Statusanzeigen: schwarz mit weißer Schrift
+- VKE Logo: `public/vke-logo-transparent.png`
+
+Bildsprache:
+- Aktuell bewusst ohne zusätzliche Industriebilder umgesetzt.
+- Für die Website-Integration können später echte VKE Anlagenbilder oder freigestellte Zellenbilder ergänzt werden, zum Beispiel im Intro-Bereich oder als Hintergrund einer Homepage-Sektion.
